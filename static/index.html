@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>İTÜ Önkoşul Diyagramı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://gw.alipayobjects.com/os/antv/pkg/_antv.g6-3.7.1/dist/g6.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">⛓</div>
+        <div>
+          <h1>Önkoşul Diyagramı</h1>
+          <p>İTÜ resmi ÖBS verisi</p>
+        </div>
+      </div>
+
+      <form id="selectorForm" class="selector-form">
+        <div class="field">
+          <label for="faculty">Fakülte</label>
+          <select id="faculty" required>
+            <option value="">Seçiniz…</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="planType">Plan tipi</label>
+          <select id="planType" required></select>
+        </div>
+        <div class="field">
+          <label for="program">Program</label>
+          <select id="program" required disabled>
+            <option value="">Seçiniz…</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="iteration">Ders planı</label>
+          <select id="iteration" required disabled>
+            <option value="">Seçiniz…</option>
+          </select>
+        </div>
+        <button type="submit" id="loadBtn" class="btn-primary" disabled>
+          <span class="btn-label">Ders zincirini göster</span>
+        </button>
+      </form>
+
+      <div id="statusBar" class="status-box hidden"></div>
+
+      <div class="help-card">
+        <h3>Nasıl kullanılır?</h3>
+        <ol>
+          <li>Fakülte ve programı seçin</li>
+          <li>Ders planını yükleyin</li>
+          <li>Bir derse tıklayın — önkoşul ve bağımlı ders zinciri vurgulanır</li>
+        </ol>
+        <p class="help-note">“Veya” alternatifleri ders detayında gösterilir.</p>
+      </div>
+
+      <footer class="sidebar-footer">
+        Kaynak:
+        <a href="https://obs.itu.edu.tr/public/DersPlan" target="_blank" rel="noopener">obs.itu.edu.tr</a>
+      </footer>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace-header hidden" id="workspaceHeader">
+        <div class="plan-info">
+          <h2 id="planTitle">—</h2>
+          <div class="plan-stats" id="planStats"></div>
+        </div>
+        <div class="header-actions">
+          <div class="search-wrap hidden" id="searchWrap">
+            <input type="search" id="courseSearch" placeholder="Ders kodu ara…" autocomplete="off" />
+          </div>
+          <button type="button" id="clearSelectionBtn" class="btn-ghost hidden" title="Seçimi temizle">Seçimi temizle</button>
+        </div>
+      </header>
+
+      <div id="emptyState" class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="12" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+            <rect x="25" y="12" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+            <rect x="42" y="12" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+            <path d="M15 22v8M32 22v8M49 22v8M15 30h34" stroke="currentColor" stroke-width="2"/>
+            <rect x="18" y="38" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+            <rect x="35" y="38" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </div>
+        <h2>Ders planını seçin</h2>
+        <p>Sol panelden fakülte, program ve ders planını seçerek önkoşul haritasını oluşturun.</p>
+      </div>
+
+      <div id="graphWrap" class="graph-area hidden">
+        <div class="graph-toolbar">
+          <div class="legend">
+            <span class="legend-item"><i class="chip chip-regular"></i> Zorunlu ders</span>
+            <span class="legend-item"><i class="chip chip-elective"></i> Seçmeli slot</span>
+            <span class="legend-item"><i class="chip chip-chain"></i> Seçili ders zinciri</span>
+          </div>
+          <div class="zoom-controls">
+            <button type="button" id="zoomOutBtn" class="btn-icon" title="Uzaklaştır">−</button>
+            <button type="button" id="zoomFitBtn" class="btn-icon" title="Sığdır">⊡</button>
+            <button type="button" id="zoomInBtn" class="btn-icon" title="Yakınlaştır">+</button>
+          </div>
+        </div>
+        <div class="graph-canvas-wrap">
+          <div id="loadingOverlay" class="loading-overlay hidden">
+            <div class="spinner"></div>
+            <p id="loadingText">ÖBS'den veriler çekiliyor…</p>
+            <span class="loading-hint">İlk yükleme 30–60 saniye sürebilir</span>
+          </div>
+          <div id="mountNode"></div>
+        </div>
+      </div>
+
+      <aside id="detailPanel" class="detail-drawer hidden">
+        <div class="detail-header">
+          <div>
+            <span id="detailSemester" class="badge"></span>
+            <h2 id="detailTitle"></h2>
+            <p id="detailSubtitle"></p>
+          </div>
+          <button type="button" id="closeDetail" class="btn-icon" aria-label="Kapat">×</button>
+        </div>
+        <div class="detail-body">
+          <h3>Önkoşullar</h3>
+          <div id="detailPrereq" class="prereq-content"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

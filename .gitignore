@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local / debug
+*.html
+!static/index.html
+courses.psv
+geo_ders_onkosullari.*
+dersplan*.html
+dersbilgi*.html
+dersplanlari_list.html
+prereq-ref.html
+ref_*.js
+_probe*.py
+../_probe*.py
+
+# Secrets
+.env
+.env.*
